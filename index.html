@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>宝贝请认真填写此问卷</title>
+  <style>
+    :root {
+      --bg1: #f0fdf4;
+      --bg2: #ffffff;
+      --bg3: #fdf2f8;
+      --card: rgba(255,255,255,0.9);
+      --line: #d1fae5;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --green: #10b981;
+      --green-soft: #d1fae5;
+      --pink: #fbcfe8;
+      --pink-soft: #fdf2f8;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --radius-xl: 28px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, #fefce8, transparent 22%),
+        radial-gradient(circle at top right, #fee2e2, transparent 22%),
+        linear-gradient(180deg, var(--bg1) 0%, var(--bg2) 55%, var(--bg3) 100%);
+      min-height: 100vh;
+    }
+
+    .page {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.7);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+    }
+
+    .hero, .section, .side-card { padding: 28px; }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 4vw, 3rem);
+      margin: 0;
+      line-height: 1.15;
+    }
+
+    .subtitle {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    .tip {
+      background: linear-gradient(135deg, #d1fae5, #fce7f3);
+      padding: 16px 18px;
+      border-radius: 24px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.7);
+      min-width: 230px;
+    }
+
+    .tip strong { display: block; margin-bottom: 4px; }
+
+    .progress-wrap { margin-top: 22px; }
+    .progress-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .progress-bar {
+      height: 8px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 20%;
+      background: var(--green);
+      border-radius: 999px;
+      transition: width .25s ease;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .badge {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #f3f4f6;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .badge.active {
+      background: var(--green);
+      color: white;
+    }
+
+    .section-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin: 0 0 8px;
+    }
+    .section-desc {
+      color: var(--muted);
+      margin-bottom: 20px;
+      font-size: 14px;
+    }
+
+    .question-box {
+      border: 1px solid var(--line);
+      background: rgba(236, 253, 245, 0.65);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .question-box.white {
+      background: rgba(255,255,255,0.92);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+
+    .question-box.pink {
+      background: rgba(253, 242, 248, 0.75);
+      border-color: #fbcfe8;
+    }
+
+    .label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .bubble-scale {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .bubble {
+      border: 2px solid #bbf7d0;
+      background: white;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: .18s ease;
+      position: relative;
+      flex: 0 0 auto;
+    }
+    .bubble:hover { transform: scale(1.06); background: #f0fdf4; }
+    .bubble.active { background: #bbf7d0; border-color: #34d399; transform: scale(1.08); }
+    .bubble.active::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      width: 10px;
+      height: 10px;
+      background: #10b981;
+      border-radius: 50%;
+    }
+
+    .scale-legend {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .subhead {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 6px 0 14px;
+    }
+
+    .radio-row, .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .chip {
+      border: 1px solid #e5e7eb;
+      background: white;
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: .18s ease;
+      user-select: none;
+    }
+    .chip:hover { background: #f9fafb; }
+    .chip.active.green { background: #d1fae5; border-color: #86efac; color: #065f46; }
+    .chip.active.pink { background: #fce7f3; border-color: #f9a8d4; color: #9d174d; }
+
+    .input, .textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid #d1d5db;
+      background: white;
+      font: inherit;
+      color: var(--text);
+    }
+    .textarea { min-height: 110px; resize: vertical; }
+
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 12px 22px;
+      font: inherit;
+      cursor: pointer;
+      transition: .18s ease;
+    }
+    .btn.primary {
+      background: var(--green);
+      color: white;
+    }
+    .btn.primary:hover { background: #059669; }
+    .btn.secondary {
+      background: white;
+      border: 1px solid #d1d5db;
+      color: var(--text);
+    }
+    .btn.secondary:hover { background: #f9fafb; }
+    .btn.rose {
+      background: #fb7185;
+      color: white;
+    }
+    .btn.rose:hover { background: #f43f5e; }
+
+    .hidden { display: none !important; }
+
+    .sticky {
+      position: sticky;
+      top: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .mini-block {
+      border-radius: 22px;
+      padding: 16px;
+    }
+    .mini-block.green { background: #ecfdf5; }
+    .mini-block.pink { background: #fdf2f8; }
+    .mini-block.gray { background: #f8fafc; }
+    .mini-title { color: var(--muted); font-size: 14px; margin-bottom: 10px; }
+
+    .mini-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .mini-badge {
+      background: white;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 13px;
+      color: #374151;
+    }
+
+    .coord-wrap {
+      max-width: 460px;
+    }
+    .coord-box {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border-radius: 32px;
+      border: 2px dashed #a7f3d0;
+      background: linear-gradient(135deg, #ecfdf5, #ffffff 50%, #fdf2f8);
+      overflow: hidden;
+      cursor: crosshair;
+    }
+    .coord-box.disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+    .coord-x, .coord-y {
+      position: absolute;
+      background: #a7f3d0;
+    }
+    .coord-x {
+      left: 0; right: 0; top: 50%; height: 1px; transform: translateY(-50%);
+    }
+    .coord-y {
+      top: 0; bottom: 0; left: 50%; width: 1px; transform: translateX(-50%);
+    }
+    .axis-label {
+      position: absolute;
+      font-size: 12px;
+      color: var(--muted);
+      background: rgba(255,255,255,.7);
+      padding: 3px 6px;
+      border-radius: 999px;
+      backdrop-filter: blur(4px);
+    }
+    .axis-left { left: 12px; top: 50%; transform: translateY(-50%); }
+    .axis-right { right: 12px; top: 50%; transform: translateY(-50%); }
+    .axis-top { left: 50%; top: 12px; transform: translateX(-50%); }
+    .axis-bottom { left: 50%; bottom: 12px; transform: translateX(-50%); }
+    .coord-point {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #fb7185;
+      border: 2px solid white;
+      box-shadow: 0 8px 16px rgba(251, 113, 133, .28);
+      transform: translate(-50%, -50%);
+    }
+    .coord-point::after {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border-radius: 50%;
+      background: #fecdd3;
+    }
+
+    .check-line {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 16px;
+      border-radius: 20px;
+      background: rgba(236, 253, 245, 0.65);
+      border: 1px solid var(--line);
+      cursor: pointer;
+    }
+    .check-line input { margin-top: 3px; }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap: 16px;
+    }
+    .summary-item {
+      background: rgba(255,255,255,.82);
+      border: 1px solid rgba(255,255,255,.85);
+      border-radius: 18px;
+      padding: 16px;
+    }
+    .summary-item.full { grid-column: 1 / -1; }
+    .summary-label { color: var(--muted); font-size: 14px; }
+    .summary-value { margin-top: 6px; font-weight: 600; }
+
+    @media (max-width: 980px) {
+      .page { grid-template-columns: 1fr; }
+      .sticky { position: static; }
+    }
+
+    @media (max-width: 640px) {
+      .page { padding: 14px; }
+      .hero, .section, .side-card { padding: 20px; }
+      .summary-grid { grid-template-columns: 1fr; }
+      .hero-top { align-items: flex-start; }
+      .tip { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div>
+      <div class="card hero">
+        <div class="hero-top">
+          <div>
+            <h1>宝贝请认真填写此问卷</h1>
+            <div class="subtitle">悦华大王会制定你的专属攻略 ✿</div>
+          </div>
+          <div class="tip">
+            <strong>填写小提示</strong>
+            <div>凭直觉选就好，不用想太久～</div>
+          </div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-head">
+            <span>填写进度</span>
+            <span id="stepLabel">想去的地方</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+          <div class="badges" id="badges"></div>
+        </div>
+      </div>
+
+      <form id="surveyForm">
+        <section class="card section step" data-step="0">
+          <div class="section-title">1、你愿意为了什么专程前往 / 喜欢逛什么</div>
+          <div class="section-desc">请根据你的喜好点选圆圈，越靠右代表越喜欢。</div>
+
+          <div id="placeQuestions"></div>
+
+          <div class="question-box pink">
+            <div class="subhead">3. 吃的</div>
+            <div id="foodTripQuestions"></div>
+          </div>
+
+          <div class="actions">
+            <div></div>
+            <button type="button" class="btn primary" onclick="nextStep()">下一页</button>
+          </div>
+        </section>
+
+        <section class="card section step hidden" data-step="1">
+          <div class="section-title">2、吃饭偏好</div>
+          <div class="section-desc">下面所有项目都用同一套选项：不吃 / 微吃 / 爱吃。</div>
+
+          <div id="foodPreferenceQuestions"></div>
+
+          <div class="question-box pink">
+            <label class="label" for="allergy">过敏</label>
+            <input class="input" id="allergy" name="allergy" placeholder="请填写，例如：花生 / 芒果 / 某种海鲜……" />
+          </div>
+
+          <div class="actions">
+            <button type="button" class="btn secondary" onclick="prevStep()">上一页</button>
+            <button type="button" class="btn primary" onclick="nextStep()">下一页</button>
+          </div>
+        </section>
+
+        <section class="card section step hidden" data-step="2">
+          <div class="section-title">3、住宿偏好</div>
+          <div class="section-desc">请在坐标轴上点一下，表示你对住宿的偏好。</div>
+
+          <div class="coord-wrap">
+            <div class="coord-box" id="coordBox">
+              <div class="coord-x"></div>
+              <div class="coord-y"></div>
+              <div class="axis-label axis-left">便宜</div>
+              <div class="axis-label axis-right">贵一点</div>
+              <div class="axis-label axis-top">商业化（连锁酒店）</div>
+              <div class="axis-label axis-bottom">融入环境（木居 / 民宿）</div>
+              <div class="coord-point" id="coordPoint"></div>
+            </div>
+            <div class="section-desc" style="margin-top:12px;margin-bottom:0;">在图上点一下，就能表示你的住宿偏好。</div>
+          </div>
+
+          <label class="check-line" style="margin-top:18px;">
+            <input type="checkbox" id="stayFlexible" />
+            <div>
+              <div style="font-weight:600;">都能接受，只要环境好就行</div>
+              <div class="section-desc" style="margin:4px 0 0;">勾选后就不用在坐标轴上标点啦。</div>
+            </div>
+          </label>
+
+          <div class="actions">
+            <button type="button" class="btn secondary" onclick="prevStep()">上一页</button>
+            <button type="button" class="btn primary" onclick="nextStep()">下一页</button>
+          </div>
+        </section>
+
+        <section class="card section step hidden" data-step="3">
+          <div class="section-title">4、其他偏好</div>
+          <div class="section-desc">最后再补充一点你的旅行习惯和小雷点。</div>
+
+          <div class="question-box white">
+            <label class="label">1. 喜欢拍照吗？</label>
+            <div class="chip-row" id="photoOptions"></div>
+          </div>
+
+          <div class="question-box white">
+            <label class="label">2. 能接受早起吗？（比如 8am 起床）</label>
+            <div class="chip-row" id="earlyOptions"></div>
+          </div>
+
+          <div class="question-box pink">
+            <label class="label">3. 有没有上述没有提到的你的旅游雷点或者喜好？</label>
+            <div class="chip-row" id="extraHasOptions"></div>
+            <textarea class="textarea hidden" id="extraText" placeholder="请补充你的旅游雷点 / 喜好，比如：不喜欢赶行程、很喜欢海边散步、不能连续逛太久……" style="margin-top:14px;"></textarea>
+          </div>
+
+          <div class="actions">
+            <button type="button" class="btn secondary" onclick="prevStep()">上一页</button>
+            <button type="submit" class="btn primary">提交问卷</button>
+          </div>
+        </section>
+
+        <section class="card section step hidden" data-step="4">
+          <div class="section-title">感谢填写！</div>
+          <div class="section-desc">悦华大王已经收到你的反馈 ovo</div>
+
+          <div class="question-box" style="background: linear-gradient(135deg,#ecfdf5,#fdf2f8); border-color: rgba(255,255,255,.75);">
+            <div>
+              <div class="mini-title">你最偏爱的内容</div>
+              <div class="mini-badges" id="summaryPlaces"></div>
+            </div>
+            <div class="summary-grid" style="margin-top:18px;">
+              <div class="summary-item">
+                <div class="summary-label">拍照偏好</div>
+                <div class="summary-value" id="summaryPhoto"></div>
+              </div>
+              <div class="summary-item">
+                <div class="summary-label">早起接受度</div>
+                <div class="summary-value" id="summaryEarly"></div>
+              </div>
+              <div class="summary-item full">
+                <div class="summary-label">住宿偏好</div>
+                <div class="summary-value" id="summaryStay"></div>
+              </div>
+              <div class="summary-item full">
+                <div class="summary-label">补充说明</div>
+                <div class="summary-value" id="summaryExtra"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button type="button" class="btn secondary" onclick="goToStep(0)">返回修改</button>
+            <button type="button" class="btn rose" onclick="resetFormAll()">重新填写一份</button>
+          </div>
+        </section>
+      </form>
+    </div>
+
+    <div class="sticky">
+      <div class="card side-card">
+        <div class="section-title" style="font-size:1.25rem;">小预览卡片</div>
+        <div class="section-desc">右边会同步显示当前的填写倾向。</div>
+
+        <div class="mini-block green">
+          <div class="mini-title">目前最喜欢去的地方</div>
+          <div class="mini-badges" id="miniPlaces"></div>
+        </div>
+
+        <div class="mini-block pink">
+          <div class="mini-title">吃饭偏好速览</div>
+          <div style="font-size:14px; line-height:1.9; color:#374151;">
+            <div>海鲜：<span id="miniSeafood"></span></div>
+            <div>辣：<span id="miniSpicy"></span></div>
+            <div>奶制品：<span id="miniDairy"></span></div>
+            <div>过敏：<span id="miniAllergy"></span></div>
+          </div>
+        </div>
+
+        <div class="mini-block gray">
+          <div class="mini-title">住宿与其他</div>
+          <div style="font-size:14px; line-height:1.9; color:#374151;">
+            <div>住宿：<span id="miniStay"></span></div>
+            <div>拍照：<span id="miniPhoto"></span></div>
+            <div>早起：<span id="miniEarly"></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const stepTitles = ["想去的地方", "吃饭偏好", "住宿偏好", "其他偏好", "完成"];
+    let currentStep = 0;
+
+    const placeQuestions = [
+      { key: "nature", label: "自然风景（山水、花园、海边）", left: "不喜欢", right: "喜欢" },
+      { key: "history", label: "历史文化景点", left: "不喜欢", right: "喜欢" },
+      { key: "waterpark", label: "水上乐园", left: "不喜欢", right: "喜欢" },
+      { key: "mall", label: "商场", left: "不喜欢", right: "喜欢" },
+      { key: "bookstore", label: "图书馆 / 书店", left: "不喜欢", right: "喜欢" },
+      { key: "makeup", label: "妆造店", left: "不喜欢", right: "喜欢" },
+    ];
+
+    const foodTripQuestions = [
+      { section: "主食", items: [
+        { key: "main_tasty", label: "美味食物" },
+        { key: "main_pretty", label: "好看的纪念食物" },
+      ]},
+      { section: "甜品", items: [
+        { key: "dessert_tasty", label: "美味食物" },
+        { key: "dessert_pretty", label: "好看的纪念食物" },
+      ]},
+    ];
+
+    const foodPreferenceItems = [
+      { key: "spicy", label: "辣" },
+      { key: "coriander", label: "香菜" },
+      { key: "scallion", label: "葱" },
+      { key: "ginger", label: "姜" },
+      { key: "garlic", label: "蒜" },
+      { key: "seafood", label: "海鲜" },
+      { key: "beef", label: "牛肉" },
+      { key: "pork", label: "猪肉" },
+      { key: "mutton", label: "羊肉" },
+      { key: "chicken", label: "鸡肉" },
+      { key: "dairy", label: "奶制品（酸奶，奶油，双皮奶等）" },
+      { key: "nuts", label: "坚果" },
+    ];
+
+    const queueOptions = ["不太能", "看情况", "可以的"];
+    const tripleOptions = ["不吃", "微吃", "爱吃"];
+    const photoOptions = ["不", "喜欢拍风景", "喜欢拍人", "都喜欢拍"];
+    const earlyOptions = ["不太能", "看情况", "可以"];
+    const extraHasOptions = ["没有", "有"];
+
+    const state = {
+      placeRatings: Object.fromEntries(placeQuestions.map(q => [q.key, 3])),
+      foodTripRatings: {
+        main_tasty: { rating: 3, queue: "看情况" },
+        main_pretty: { rating: 3, queue: "看情况" },
+        dessert_tasty: { rating: 3, queue: "看情况" },
+        dessert_pretty: { rating: 3, queue: "看情况" },
+      },
+      foodPrefs: Object.fromEntries(foodPreferenceItems.map(q => [q.key, "微吃"])),
+      seafoodDetail: "",
+      allergy: "",
+      stayPoint: { x: 50, y: 50 },
+      stayFlexible: false,
+      photo: "都喜欢拍",
+      earlyWake: "看情况",
+      extraHas: "没有",
+      extraText: "",
+    };
+
+    function renderBadges() {
+      const box = document.getElementById('badges');
+      box.innerHTML = '';
+      stepTitles.forEach((title, i) => {
+        const el = document.createElement('div');
+        el.className = 'badge' + (i <= currentStep ? ' active' : '');
+        el.textContent = `${i + 1}. ${title}`;
+        box.appendChild(el);
+      });
+      document.getElementById('stepLabel').textContent = stepTitles[currentStep];
+      document.getElementById('progressFill').style.width = `${((currentStep + 1) / stepTitles.length) * 100}%`;
+    }
+
+    function bubbleSizes(index) {
+      return [36, 28, 20, 28, 36][index];
+    }
+
+    function createBubbleScale(value, onChange, leftLabel, rightLabel) {
+      const wrap = document.createElement('div');
+
+      const row = document.createElement('div');
+      row.className = 'bubble-scale';
+      [1,2,3,4,5].forEach((n, idx) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'bubble' + (value === n ? ' active' : '');
+        const size = bubbleSizes(idx);
+        b.style.width = size + 'px';
+        b.style.height = size + 'px';
+        b.addEventListener('click', () => onChange(n));
+        row.appendChild(b);
+      });
+
+      const legend = document.createElement('div');
+      legend.className = 'scale-legend';
+      legend.innerHTML = `<span>${leftLabel}</span><span>${rightLabel}</span>`;
+
+      wrap.appendChild(row);
+      wrap.appendChild(legend);
+      return wrap;
+    }
+
+    function renderPlaceQuestions() {
+      const container = document.getElementById('placeQuestions');
+      container.innerHTML = '';
+
+      placeQuestions.slice(0,2).forEach(q => container.appendChild(placeQuestionCard(q)));
+      placeQuestions.slice(2).forEach(q => container.appendChild(placeQuestionCard(q)));
+    }
+
+    function placeQuestionCard(q) {
+      const box = document.createElement('div');
+      box.className = 'question-box';
+      const label = document.createElement('label');
+      label.className = 'label';
+      label.textContent = q.label;
+      box.appendChild(label);
+      box.appendChild(createBubbleScale(
+        state.placeRatings[q.key],
+        (n) => { state.placeRatings[q.key] = n; rerender(); },
+        q.left,
+        q.right
+      ));
+      return box;
+    }
+
+    function renderFoodTripQuestions() {
+      const container = document.getElementById('foodTripQuestions');
+      container.innerHTML = '';
+      foodTripQuestions.forEach(group => {
+        const section = document.createElement('div');
+        section.style.marginBottom = '18px';
+        const head = document.createElement('div');
+        head.className = 'subhead';
+        head.textContent = group.section;
+        section.appendChild(head);
+
+        group.items.forEach(item => {
+          const card = document.createElement('div');
+          card.className = 'question-box white';
+
+          const label = document.createElement('label');
+          label.className = 'label';
+          label.textContent = item.label;
+          card.appendChild(label);
+
+          card.appendChild(createBubbleScale(
+            state.foodTripRatings[item.key].rating,
+            (n) => { state.foodTripRatings[item.key].rating = n; rerender(); },
+            '不愿意专程去',
+            '愿意专程去'
+          ));
+
+          const sub = document.createElement('div');
+          sub.style.marginTop = '16px';
+          sub.innerHTML = '<div style="font-size:14px;color:#6b7280;margin-bottom:8px;">能否接受排队吃</div>';
+          const row = document.createElement('div');
+          row.className = 'chip-row';
+
+          queueOptions.forEach(opt => {
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'chip' + (state.foodTripRatings[item.key].queue === opt ? ' active pink' : '');
+            chip.textContent = opt;
+            chip.addEventListener('click', () => { state.foodTripRatings[item.key].queue = opt; rerender(); });
+            row.appendChild(chip);
+          });
+          sub.appendChild(row);
+          card.appendChild(sub);
+          section.appendChild(card);
+        });
+
+        container.appendChild(section);
+      });
+    }
+
+    function renderFoodPreferenceQuestions() {
+      const container = document.getElementById('foodPreferenceQuestions');
+      container.innerHTML = '';
+      foodPreferenceItems.forEach(item => {
+        const box = document.createElement('div');
+        box.className = 'question-box white';
+
+        const head = document.createElement('div');
+        head.style.display = 'flex';
+        head.style.justifyContent = 'space-between';
+        head.style.alignItems = 'center';
+        head.style.gap = '12px';
+        head.style.flexWrap = 'wrap';
+
+        const label = document.createElement('label');
+        label.className = 'label';
+        label.style.marginBottom = '0';
+        label.textContent = item.label;
+        head.appendChild(label);
+
+        const row = document.createElement('div');
+        row.className = 'chip-row';
+        tripleOptions.forEach(opt => {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'chip' + (state.foodPrefs[item.key] === opt ? ' active green' : '');
+          chip.textContent = opt;
+          chip.addEventListener('click', () => { state.foodPrefs[item.key] = opt; rerender(); });
+          row.appendChild(chip);
+        });
+        head.appendChild(row);
+        box.appendChild(head);
+
+        if (item.key === 'seafood' && state.foodPrefs.seafood === '微吃') {
+          const sub = document.createElement('div');
+          sub.className = 'question-box';
+          sub.style.marginTop = '14px';
+          sub.style.marginBottom = '0';
+          sub.innerHTML = '<label class="label" style="font-size:14px;color:#4b5563;">吃什么海鲜？</label>';
+          const input = document.createElement('input');
+          input.className = 'input';
+          input.placeholder = '例如：虾可以，贝类不太行';
+          input.value = state.seafoodDetail;
+          input.oninput = (e) => { state.seafoodDetail = e.target.value; syncMini(); };
+          sub.appendChild(input);
+          box.appendChild(sub);
+        }
+
+        container.appendChild(box);
+      });
+    }
+
+    function renderSimpleChips(id, options, value, setter, color='green') {
+      const box = document.getElementById(id);
+      box.innerHTML = '';
+      options.forEach(opt => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'chip' + (value === opt ? ` active ${color}` : '');
+        chip.textContent = opt;
+        chip.addEventListener('click', () => { setter(opt); rerender(); });
+        box.appendChild(chip);
+      });
+    }
+
+    function updateCoordPoint() {
+      const point = document.getElementById('coordPoint');
+      point.style.left = state.stayPoint.x + '%';
+      point.style.top = state.stayPoint.y + '%';
+      point.classList.toggle('hidden', state.stayFlexible);
+      document.getElementById('coordBox').classList.toggle('disabled', state.stayFlexible);
+    }
+
+    function topPlaces() {
+      const labelMap = Object.fromEntries(placeQuestions.map(q => [q.key, q.label]));
+      return Object.entries(state.placeRatings)
+        .sort((a,b) => b[1] - a[1])
+        .slice(0,3)
+        .map(([k,v]) => `${labelMap[k]} ${'★'.repeat(v)}`);
+    }
+
+    function syncMini() {
+      const miniPlaces = document.getElementById('miniPlaces');
+      miniPlaces.innerHTML = '';
+      topPlaces().forEach(t => {
+        const b = document.createElement('div');
+        b.className = 'mini-badge';
+        b.textContent = t;
+        miniPlaces.appendChild(b);
+      });
+      document.getElementById('miniSeafood').textContent = state.foodPrefs.seafood;
+      document.getElementById('miniSpicy').textContent = state.foodPrefs.spicy;
+      document.getElementById('miniDairy').textContent = state.foodPrefs.dairy;
+      document.getElementById('miniAllergy').textContent = state.allergy || '暂未填写';
+      document.getElementById('miniStay').textContent = state.stayFlexible ? '只要环境好就行' : '已标记坐标偏好';
+      document.getElementById('miniPhoto').textContent = state.photo;
+      document.getElementById('miniEarly').textContent = state.earlyWake;
+    }
+
+    function syncSummary() {
+      const box = document.getElementById('summaryPlaces');
+      box.innerHTML = '';
+      topPlaces().forEach(t => {
+        const b = document.createElement('div');
+        b.className = 'badge active';
+        b.style.background = '#10b981';
+        b.style.color = 'white';
+        b.textContent = t;
+        box.appendChild(b);
+      });
+      document.getElementById('summaryPhoto').textContent = state.photo;
+      document.getElementById('summaryEarly').textContent = state.earlyWake;
+      document.getElementById('summaryStay').textContent = state.stayFlexible
+        ? '都能接受，只要环境好就行'
+        : `已在坐标轴上标记偏好（X: ${Math.round(state.stayPoint.x)} / Y: ${Math.round(state.stayPoint.y)}）`;
+      document.getElementById('summaryExtra').textContent = state.extraHas === '有'
+        ? (state.extraText || '已选择有，但还没有填写内容。')
+        : '没有补充内容';
+    }
+
+    function rerender() {
+      renderBadges();
+      renderPlaceQuestions();
+      renderFoodTripQuestions();
+      renderFoodPreferenceQuestions();
+      renderSimpleChips('photoOptions', photoOptions, state.photo, (v) => state.photo = v, 'pink');
+      renderSimpleChips('earlyOptions', earlyOptions, state.earlyWake, (v) => state.earlyWake = v, 'green');
+      renderSimpleChips('extraHasOptions', extraHasOptions, state.extraHas, (v) => state.extraHas = v, 'pink');
+      document.getElementById('extraText').classList.toggle('hidden', state.extraHas !== '有');
+      document.getElementById('extraText').value = state.extraText;
+      document.getElementById('allergy').value = state.allergy;
+      document.getElementById('stayFlexible').checked = state.stayFlexible;
+      updateCoordPoint();
+      syncMini();
+      syncSummary();
+    }
+
+    function goToStep(step) {
+      currentStep = step;
+      document.querySelectorAll('.step').forEach((el, i) => {
+        el.classList.toggle('hidden', i !== currentStep);
+      });
+      renderBadges();
+      if (currentStep === 4) syncSummary();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function nextStep() { goToStep(Math.min(currentStep + 1, 4)); }
+    function prevStep() { goToStep(Math.max(currentStep - 1, 0)); }
+
+    function resetFormAll() {
+      Object.assign(state.placeRatings, Object.fromEntries(placeQuestions.map(q => [q.key, 3])));
+      state.foodTripRatings = {
+        main_tasty: { rating: 3, queue: '看情况' },
+        main_pretty: { rating: 3, queue: '看情况' },
+        dessert_tasty: { rating: 3, queue: '看情况' },
+        dessert_pretty: { rating: 3, queue: '看情况' },
+      };
+      state.foodPrefs = Object.fromEntries(foodPreferenceItems.map(q => [q.key, '微吃']));
+      state.seafoodDetail = '';
+      state.allergy = '';
+      state.stayPoint = { x: 50, y: 50 };
+      state.stayFlexible = false;
+      state.photo = '都喜欢拍';
+      state.earlyWake = '看情况';
+      state.extraHas = '没有';
+      state.extraText = '';
+      rerender();
+      goToStep(0);
+    }
+
+    document.getElementById('surveyForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      goToStep(4);
+    });
+
+    document.getElementById('allergy').addEventListener('input', (e) => {
+      state.allergy = e.target.value;
+      syncMini();
+    });
+
+    document.getElementById('extraText').addEventListener('input', (e) => {
+      state.extraText = e.target.value;
+      if (currentStep === 4) syncSummary();
+    });
+
+    document.getElementById('stayFlexible').addEventListener('change', (e) => {
+      state.stayFlexible = e.target.checked;
+      updateCoordPoint();
+      syncMini();
+    });
+
+    document.getElementById('coordBox').addEventListener('click', (e) => {
+      if (state.stayFlexible) return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * 100;
+      const y = ((e.clientY - rect.top) / rect.height) * 100;
+      state.stayPoint = { x: Math.max(0, Math.min(100, x)), y: Math.max(0, Math.min(100, y)) };
+      updateCoordPoint();
+      syncMini();
+    });
+
+    renderBadges();
+    rerender();
+    goToStep(0);
+  </script>
+</body>
+</html>
